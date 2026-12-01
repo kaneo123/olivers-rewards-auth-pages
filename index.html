@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oliver's Group Rewards</title>
+  <style>
+    :root {
+      --navy-deep: #020b18;
+      --gold: #c5a059;
+      --gold-bright: #e0c57a;
+      --ivory: #f7f1e8;
+      --muted: #c9c2b4;
+      --danger: #e8a0a0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(ellipse at top, #16304d 0%, var(--navy-deep) 55%);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ivory);
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(16, 35, 61, 0.92);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      border-radius: 16px;
+      padding: 36px 28px 28px;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+    img.logo {
+      width: 160px;
+      max-width: 70%;
+      height: auto;
+      display: block;
+      margin: 0 auto 18px;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      color: var(--gold-bright);
+      margin: 0 0 6px;
+    }
+    .venues {
+      margin: 0 0 22px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      font-weight: normal;
+      color: var(--ivory);
+    }
+    p {
+      margin: 0 0 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .rule {
+      height: 3px;
+      width: 72px;
+      margin: 8px auto 22px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+    .hint { margin-top: 18px; font-size: 0.85rem; color: var(--gold); }
+    .error { color: var(--danger); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+    label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      background: rgba(2, 11, 24, 0.55);
+      color: var(--ivory);
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--gold);
+      color: #020b18;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="https://mlpzqnzxnvxckouvdysr.supabase.co/storage/v1/object/public/wallet-assets/brand/program-logo-660.png" alt="Oliver's Group Rewards" />
+    <p class="brand">Oliver's Group Rewards</p>
+    <p class="venues">The Lion by Oliver's | Oliver's Pub &amp; Kitchen</p>
+    <div class="rule"></div>
+
+    <section id="panel-loading">
+      <h1>Just a moment</h1>
+      <p>Finishing your secure link…</p>
+    </section>
+
+    <section id="panel-confirmed" class="hidden">
+      <h1>Email confirmed</h1>
+      <p>Your membership email is verified. Return to the Oliver's Group Rewards app and sign in.</p>
+      <p class="hint">You can close this page.</p>
+    </section>
+
+    <section id="panel-recovery" class="hidden">
+      <h1>Choose a new password</h1>
+      <p>Enter a new password for your Oliver's Group Rewards account.</p>
+      <form id="recovery-form">
+        <label for="password">New password (min 8 characters)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required />
+        <p id="recovery-error" class="error hidden"></p>
+        <button id="recovery-submit" type="submit">Update password</button>
+      </form>
+    </section>
+
+    <section id="panel-recovery-done" class="hidden">
+      <h1>Password updated</h1>
+      <p>Your password has been changed. Return to the Oliver's Group Rewards app and sign in.</p>
+      <p class="hint">You can close this page.</p>
+    </section>
+
+    <section id="panel-error" class="hidden">
+      <h1>Link problem</h1>
+      <p id="error-message">This link is invalid or has expired. Request a new email from the app and try again.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    const PROJECTS = {
+      mlpzqnzxnvxckouvdysr: {
+        url: 'https://mlpzqnzxnvxckouvdysr.supabase.co',
+        // Publishable key — safe in browser; never a secret/service-role key.
+        key: 'sb_publishable_xvV6CtwXOYJ8pNcLLMvDbw_wP2-1bRr',
+      },
+      nvckykqbptbgtdovzhsq: {
+        url: 'https://nvckykqbptbgtdovzhsq.supabase.co',
+        key: 'sb_publishable_9bVJx__zFykXoNMn1RdyOA_7mgFCzqE',
+      },
+    };
+
+    function show(id) {
+      for (const el of document.querySelectorAll('[id^="panel-"]')) {
+        el.classList.add('hidden');
+      }
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function paramsFromUrl() {
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const query = new URLSearchParams(window.location.search);
+      const get = (k) => hash.get(k) || query.get(k);
+      return {
+        type: get('type'),
+        access_token: get('access_token'),
+        refresh_token: get('refresh_token'),
+        error: get('error'),
+        error_description: get('error_description'),
+      };
+    }
+
+    function projectFromToken(accessToken) {
+      try {
+        const payload = JSON.parse(atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        const iss = String(payload.iss || '');
+        const match = iss.match(/https:\/\/([a-z0-9]+)\.supabase\.co/i);
+        return match ? match[1] : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function main() {
+      const p = paramsFromUrl();
+      if (p.error) {
+        document.getElementById('error-message').textContent =
+          p.error_description || 'This link is invalid or has expired.';
+        show('panel-error');
+        return;
+      }
+
+      // Bare open (no auth hash): still show a friendly confirmed page.
+      if (!p.access_token || !p.refresh_token) {
+        show(p.type === 'recovery' ? 'panel-error' : 'panel-confirmed');
+        return;
+      }
+
+      const ref = projectFromToken(p.access_token) || 'mlpzqnzxnvxckouvdysr';
+      const cfg = PROJECTS[ref] || PROJECTS.mlpzqnzxnvxckouvdysr;
+
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm');
+      const supabase = createClient(cfg.url, cfg.key);
+      const { error } = await supabase.auth.setSession({
+        access_token: p.access_token,
+        refresh_token: p.refresh_token,
+      });
+      if (error) {
+        document.getElementById('error-message').textContent = error.message;
+        show('panel-error');
+        return;
+      }
+
+      if (p.type === 'recovery') {
+        show('panel-recovery');
+        const form = document.getElementById('recovery-form');
+        const errEl = document.getElementById('recovery-error');
+        const btn = document.getElementById('recovery-submit');
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          errEl.classList.add('hidden');
+          const password = document.getElementById('password').value;
+          const confirm = document.getElementById('confirm').value;
+          if (password.length < 8) {
+            errEl.textContent = 'Password must be at least 8 characters.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (password !== confirm) {
+            errEl.textContent = 'Passwords do not match.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          btn.disabled = true;
+          const { error: updateError } = await supabase.auth.updateUser({ password });
+          btn.disabled = false;
+          if (updateError) {
+            errEl.textContent = updateError.message;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          show('panel-recovery-done');
+        });
+        return;
+      }
+
+      show('panel-confirmed');
+    }
+
+    main().catch((err) => {
+      document.getElementById('error-message').textContent = err?.message || 'Something went wrong.';
+      show('panel-error');
+    });
+  </script>
+</body>
+</html>
